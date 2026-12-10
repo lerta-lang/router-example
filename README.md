@@ -11,6 +11,7 @@ Then, from another terminal:
 ```sh
 curl -d '{"title": "buy milk", "tags": ["home"]}' localhost:8080/notes
 curl localhost:8080/notes
+curl 'localhost:8080/notes?tag=home'
 curl localhost:8080/notes/1
 curl -X DELETE localhost:8080/notes/1
 ```

@@ -1,5 +1,6 @@
-# A JSON API of notes, served with the router package: GET and POST /notes, and GET and DELETE
-# /notes/:id. Run it, then try `curl -d '{"title": "buy milk"}' localhost:8080/notes`.
+# A JSON API of notes, served with the router package: GET and POST /notes, GET with `?tag=` for
+# those of a tag, and GET and DELETE /notes/:id. Run it, then try
+# `curl -d '{"title": "buy milk"}' localhost:8080/notes`.
 import Response, serve from 'std:http'
 import decode_json, encode_json, JSONError from 'std:json'
 import Router from 'router'
@@ -30,7 +31,10 @@ note_of := (id: String) ->
 
 router := Router()
 
-router.get '/notes', (_) -> json(notes)
+# All the notes, or with `?tag=<tag>` those of the tag.
+router.get '/notes', ({ query }) ->
+  tag := query['tag'] else return json(notes)
+  json(notes.filter((note) -> tag in note.tags).to_array())
 
 router.post '/notes', ({ request }) ->
   try
