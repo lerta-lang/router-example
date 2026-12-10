@@ -15,7 +15,7 @@ curl localhost:8080/notes/1
 curl -X DELETE localhost:8080/notes/1
 ```
 
-`package.llit` names the router by its URL and version; the first build fetches it into Lerta's cache and records its hash in `package.sum`.
+`package.llit` names the router by its URL and version; the first build fetches it into Lerta's cache and records its hash in `package.lock`.
 
 ## License
 
