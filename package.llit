@@ -1,0 +1,2 @@
+dependencies:
+  'router': 'github.com/lerta-lang/router@0.1.0'

@@ -1,0 +1,55 @@
+# A JSON API of notes, served with the router package: GET and POST /notes, and GET and DELETE
+# /notes/:id. Run it, then try `curl -d '{"title": "buy milk"}' localhost:8080/notes`.
+import Response, serve from 'std:http'
+import decode_json, encode_json, JSONError from 'std:json'
+import Router from 'router'
+import Serializable from 'std:serialize'
+
+struct Note
+  id: Int
+  title: String
+  tags: String[] = []
+
+# What a client sends to add a note, which the server numbers.
+struct NewNote
+  title: String
+  tags: String[] = []
+
+var notes: Note[]
+var next_id = 1
+
+json := <T: Serializable>(value: T, status = 200) ->
+  response := Response(body: encode_json(value), status: status)
+  response.headers.set 'Content-Type', 'application/json'
+  response
+
+# The note of the id in the path, or nil for one that is not a number or not a note.
+note_of := (id: String) ->
+  number := id.parse_int() else return nil
+  notes.find((note) -> note.id == number)
+
+router := Router()
+
+router.get '/notes', (_) -> json(notes)
+
+router.post '/notes', ({ request }) ->
+  try
+    added := decode_json<NewNote>(await request.text() else '')
+    note := Note(id: next_id, title: added.title, tags: added.tags)
+    next_id += 1
+    notes.push note
+    json(note, 201)
+  catch error: JSONError
+    { body: error.message, status: 400 }
+
+router.get '/notes/:id', ({ params }) ->
+  note := note_of(params['id']!) else return { body: 'no such note', status: 404 }
+  json(note)
+
+router.delete '/notes/:id', ({ params }) ->
+  note := note_of(params['id']!) else return { body: 'no such note', status: 404 }
+  notes = notes.filter((each) -> each.id != note.id).to_array()
+  { status: 204 }
+
+server := serve(router.handle, port: 8080)
+print "listening on http://127.0.0.1:#{server.port}"
